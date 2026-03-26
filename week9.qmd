@@ -1,0 +1,20 @@
+---
+title: "Week9"
+author: "Zihao Yu"
+format: html
+editor: visual
+---
+
+------------------------------------------------------------------------
+
+# 1.How will I tackle the problem?
+
+I will start by studying the code examples in the link to learn how to call APIs in R. Then, I will follow the assignment instructions to retrieve, clean, and analyze the data. Finally, I will organize the results as required for the assignment.
+
+Question: What are the top five books on The New York Times fiction bestseller list?
+
+# 2.What data challenges do I anticipate?
+
+As I learn and code, there will be some parts where I don’t quite understand the details, and I may need more time to grasp them.
+
+------------------------------------------------------------------------
