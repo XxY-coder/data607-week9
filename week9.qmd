@@ -18,3 +18,100 @@ Question: What are the top five books on The New York Times fiction bestseller l
 As I learn and code, there will be some parts where I don’t quite understand the details, and I may need more time to grasp them.
 
 ------------------------------------------------------------------------
+
+# 3. Store key in an environment variable
+
+```{r}
+library(tidyverse)
+library(httr2)
+
+api_key <- Sys.getenv("NYT_API_KEY")
+```
+
+```{r}
+req_from_nyt <-
+ request("https://api.nytimes.com/svc/books/v3/lists/current/hardcover-fiction.json") |>
+  req_url_query(`api-key` = api_key) |>
+  req_perform()
+```
+
+#### seeing the info.
+
+```{r}
+json_data <- resp_body_json(req_from_nyt)
+
+names(json_data$results)
+```
+
+```{r}
+length(json_data$results$books)
+```
+
+```{r}
+names(json_data$results$books[[1]])
+```
+
+#### fivce columns--(author, publisher, rank, title, weeks_on_list).
+
+```{r}
+library(purrr)
+
+books_info <- 
+  tibble(
+    title = map_chr(json_data$results$books, "title"),
+    author = map_chr(json_data$results$books, "author"),
+    publisher = map_chr(json_data$results$books, "publisher"),
+    rank = map_int(json_data$results$books, "rank"),
+    weeks_on_list = map_int(json_data$results$books, "weeks_on_list")
+)
+
+books_info
+```
+
+```{r}
+Top_books <-
+  books_info |> 
+  arrange(desc(weeks_on_list)) |> 
+  select(title, author, rank, weeks_on_list)
+
+Top_books
+```
+
+```{r}
+sum(map_int(json_data$results$books, "weeks_on_list"))
+```
+
+# Conclusion.
+
+#### (1)The five books with the longest cumulative time on the chart.
+
+The current Fiction chart, sorted by “weeks_on_list” from highest to lowest, is as follows: “ALCHEMISED,” “THE WIDOW,” “THE CORRESPONDENT,” “DUNGEON CRAWLER CARL,” and “CARL'S DOOMSDAY SCENARIO.” These five books are the fiction on the current chart that have been on the list the longest and have maintained the most stable rankings.
+
+------------------------------------------------------------------------
+
+```{r}
+Top_books_by_rank <-
+  books_info |> 
+  arrange(rank) |> 
+  select(title, author, rank, weeks_on_list)
+
+Top_books_by_rank
+```
+
+#### (2)The top five books on the current
+
+The current Fiction chart, sorted by rank, lists the top five as follows: ‘JUDGE STONE’, ‘THE CORRESPONDENT’, ‘BLOODLUST’, ‘MY HUSBAND'S WIFE’, and ‘INNAMORATA’. These are the five most popular fiction on the list.
+
+“THE CORRESPONDENT” ranks second, having appeared on the list 21 times—just five fewer than the top one by 'weeks_on_list'. Overall, this is the most popular fiction.
+
+------------------------------------------------------------------------
+
+# Additional information
+
+#### 1. I chose the New York Times Books API, specifically the endpoint "https://api.nytimes.com/svc/books/v3/lists/current/hardcover-fiction.json". This endpoint is used to retrieve the New York Times’ current Hardcover Fiction bestseller list. Retrieving the New York Times bestseller list and related book information (top five) in R.
+
+
+#### 2. I sent a request to the endpoint “/svc/books/v3/lists/current/hardcover-fiction.json” to retrieve the data for the current Hardcover Fiction list, and used the 'api-key' parameter in the request to authenticate.
+
+
+#### 3. I extracted data from 'json$results$books' in the return results and organized it into a tidy data frame. I retained the 'title', 'author', 'publisher', 'rank', and `weeks_on_list' columns. There are no missing values in the data.
